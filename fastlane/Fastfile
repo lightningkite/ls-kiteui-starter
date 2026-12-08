@@ -89,7 +89,7 @@ platform :ios do
     )
 
     build_app(
-      workspace:        "apps-ios/app.xcworkspace",
+      workspace:        "apps-ios/LSKiteUIStarter.xcworkspace",
       scheme:           "app",
       export_method:    "app-store",
       build_path:       "local/ios-build",

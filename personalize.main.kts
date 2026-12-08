@@ -9,7 +9,8 @@
  * 3. Updating Gradle build files with the new package and app name
  * 4. Updating AndroidManifest.xml with the new package
  * 5. Updating Firebase configuration files
- * 6. Moving source directory structures to match the new package
+ * 6. Updating and renaming the iOS Xcode project (bundle IDs, display name, test file names, team)
+ * 7. Moving source directory structures to match the new package
  *
  * Usage:
  *   1. Edit the configuration at the bottom of this file (uncomment the example)
@@ -50,6 +51,7 @@ data class Config(
     val packageName: String = "com.${appName.camelCase()}",
     val rootUsers: Set<String>,
     val appStoreTesterEmail: String = "appstoretester@${packageName.split('.').take(2).reversed().joinToString(".")}",
+    val iosTeamId: String? = null,
 ) {
     val extension = packageName.substringBefore('.')
     val domain = packageName.substringAfter('.')
@@ -119,7 +121,7 @@ fun updateAndroidManifest(config: Config) {
 }
 
 fun updateFirebaseConfig(config: Config) {
-    val googleServicesFile = File("apps/google-services.json")
+    val googleServicesFile = File("apps-android/google-services.json")
     if (!googleServicesFile.exists()) {
         println("  ⚠ google-services.json not found, skipping")
         return
@@ -199,6 +201,109 @@ fun updateUserEndpoints(config: Config) {
         println("  ✓ Updated UserEndpoints.kt")
     } else {
         println("  - No changes needed")
+    }
+}
+
+/** The Xcode project (and CocoaPods workspace) name for an app name: "My App" -> "MyApp" */
+fun xcodeProjectName(appName: String): String =
+    appName.split(Regex("[^A-Za-z0-9]+")).filter { it.isNotEmpty() }.joinToString("") { it.capitalize() }.ifEmpty { "app" }
+
+fun updateIosProject(config: Config) {
+    val iosDir = File("apps-ios")
+    if (!iosDir.exists()) {
+        println("  ⚠ apps-ios not found, skipping")
+        return
+    }
+
+    val oldIosDisplayName = "ls-kiteui-starter"
+    val oldSwiftName = oldPackage.substringAfterLast('.').capitalize()
+
+    // Bundle identifiers allow only alphanumerics, hyphens and periods
+    val bundleId = config.packageName.replace('_', '-')
+    val swiftName = config.appPackageName.capitalize()
+    val pbxprojAppName = config.appName.replace("\\", "\\\\").replace("\"", "\\\"")
+    val oldProjectName = xcodeProjectName(oldAppName)
+    val newProjectName = xcodeProjectName(config.appName)
+
+    // Rename the starter-named Swift test files, updating their contents
+    listOf("apps-ios/appTests", "apps-ios/appUITests").forEach { dirPath ->
+        File(dirPath).listFiles { f -> f.extension == "swift" && f.name.contains(oldSwiftName) }?.forEach { file ->
+            val text = file.readText().replace(oldSwiftName, swiftName)
+            val newFile = File(file.parentFile, file.name.replace(oldSwiftName, swiftName))
+            newFile.writeText(text)
+            if (newFile != file) file.delete()
+            println("  ✓ Renamed: ${file.path} -> ${newFile.path}")
+        }
+    }
+
+    val pbxproj = File("apps-ios/$oldProjectName.xcodeproj/project.pbxproj")
+    if (!pbxproj.exists()) {
+        println("  ⚠ project.pbxproj not found, skipping")
+        return
+    }
+
+    val originalText = pbxproj.readText()
+    var text = originalText
+
+    // App and test target bundle IDs
+    text = text.replace("PRODUCT_BUNDLE_IDENTIFIER = $oldPackage", "PRODUCT_BUNDLE_IDENTIFIER = $bundleId")
+
+    // Display name and permission usage descriptions (values are already quoted)
+    text = text.replace(oldIosDisplayName, pbxprojAppName)
+
+    // References to the renamed Swift files
+    text = text.replace(oldSwiftName, swiftName)
+
+    // Project name in comments
+    text = text.replace("PBXProject \"$oldProjectName\"", "PBXProject \"$newProjectName\"")
+
+    // Development team
+    if (config.iosTeamId != null) {
+        text = text.replace(Regex("DEVELOPMENT_TEAM = [^;]*;"), "DEVELOPMENT_TEAM = ${config.iosTeamId};")
+        println("    - Set development team to: ${config.iosTeamId}")
+    }
+
+    if (text != originalText) {
+        pbxproj.writeText(text)
+        println("    - Set bundle identifier to: $bundleId")
+        println("    - Set display name to: ${config.appName}")
+        println("  ✓ Updated project.pbxproj")
+    } else {
+        println("  - No changes needed")
+    }
+
+    // Rename the Xcode project; this is the name Xcode shows in the navigator and Open Recent
+    if (newProjectName != oldProjectName) {
+        val oldProject = File("apps-ios/$oldProjectName.xcodeproj")
+        val newProject = File("apps-ios/$newProjectName.xcodeproj")
+        if (newProject.exists()) {
+            println("  ⚠ ${newProject.path} already exists, not renaming ${oldProject.path}")
+            return
+        }
+        if (!oldProject.renameTo(newProject)) {
+            println("  ✗ Failed to rename ${oldProject.path} -> ${newProject.path}")
+            return
+        }
+        println("  ✓ Renamed: ${oldProject.path} -> ${newProject.path}")
+
+        // CocoaPods generates the workspace named after the project; the old one is stale (and gitignored)
+        val oldWorkspace = File("apps-ios/$oldProjectName.xcworkspace")
+        if (oldWorkspace.exists() && oldWorkspace.deleteRecursively()) {
+            println("  ✓ Deleted stale generated workspace: ${oldWorkspace.path}")
+        }
+
+        val fastfile = File("fastlane/Fastfile")
+        if (fastfile.exists()) {
+            val fastfileText = fastfile.readText()
+            val newFastfileText = fastfileText.replace(
+                "apps-ios/$oldProjectName.xcworkspace",
+                "apps-ios/$newProjectName.xcworkspace"
+            )
+            if (newFastfileText != fastfileText) {
+                fastfile.writeText(newFastfileText)
+                println("  ✓ Updated fastlane/Fastfile workspace path")
+            }
+        }
     }
 }
 
@@ -319,12 +424,16 @@ fun personalize(config: Config) {
     println("\nStep 4: Updating UserEndpoints...")
     updateUserEndpoints(config)
 
-    // Step 5: Move directory structures (do this last so other updates can find files)
-    println("\nStep 5: Moving package directories...")
+    // Step 5: Update the iOS Xcode project
+    println("\nStep 5: Updating iOS project...")
+    updateIosProject(config)
+
+    // Step 6: Move directory structures (do this last so other updates can find files)
+    println("\nStep 6: Moving package directories...")
     movePackageDirectories(config)
 
-    // Step 6: Run KSP to generate database paths for the new package
-    println("\nStep 6: Running KSP to generate database paths...")
+    // Step 7: Run KSP to generate database paths for the new package
+    println("\nStep 7: Running KSP to generate database paths...")
     println("  Executing: $gradlewCommand :shared:kspKotlinJs")
     val kspResult = ProcessBuilder(gradlewCommand, ":shared:kspKotlinJs")
         .inheritIO()
@@ -345,14 +454,20 @@ fun personalize(config: Config) {
     println("\n1. Firebase Setup:")
     println("   - Create a new Firebase project at https://console.firebase.google.com")
     println("   - Add an Android app with package: $newPackage")
-    println("   - Download new google-services.json and replace apps/google-services.json")
-    println("   - Add an iOS app and download GoogleService-Info.plist for apps/src/iosMain/")
-    println("\n2. Server Configuration:")
+    println("   - Download new google-services.json and replace apps-android/google-services.json")
+    println("   - Add an iOS app with bundle ID: ${newPackage.replace('_', '-')}")
+    println("   - Download GoogleService-Info.plist into apps-ios/app/ and add it to the 'app' target in Xcode")
+    println("\n2. iOS Workspace:")
+    println("   - On a Mac, run 'pod install' in apps-ios to generate ${xcodeProjectName(config.appName)}.xcworkspace")
+    println("\n3. Server Configuration:")
     println("   - Update settings.json with your database, email, and notification settings")
     println("   - Add Firebase service account JSON for server-side notifications")
-    println("\n3. Update App Signing (optional):")
+    println("\n4. Update App Signing (optional):")
     println("   - Update local.properties with your signing configuration")
-    println("\n4. Review Changes:")
+    if (config.iosTeamId == null) {
+        println("   - Set your Apple development team in Xcode (apps-ios), or pass iosTeamId to personalize()")
+    }
+    println("\n5. Review Changes:")
     println("   - Check all modified files with: git status")
     println("   - Test the build: $gradlewCommand build")
     println("\n" + "=".repeat(60))
@@ -363,8 +478,9 @@ fun personalize(
     rootUsers: Set<String>,
     packageName: String = "com.${appName.camelCase()}",
     appStoreTesterEmail: String = "appstoretester@${packageName.split('.').take(2).reversed().joinToString(".")}",
+    iosTeamId: String? = null,
 ) =
-    personalize(Config(appName, packageName, rootUsers, appStoreTesterEmail))
+    personalize(Config(appName, packageName, rootUsers, appStoreTesterEmail, iosTeamId))
 
 // TEMPLATE TODO: Replace the values below with your own, then uncomment and run:
 //   kotlinc -script personalize.main.kts
@@ -373,5 +489,6 @@ fun personalize(
 //     appName = "My Awesome App",
 //     packageName = "com.mycompany.myapp",
 //     rootUsers = setOf("admin@mycompany.com"),
-//     appStoreTesterEmail = "appstoretester@mycompany.com"
+//     appStoreTesterEmail = "appstoretester@mycompany.com",
+//     iosTeamId = "ABCDE12345" // Optional: your Apple Developer team ID
 // )

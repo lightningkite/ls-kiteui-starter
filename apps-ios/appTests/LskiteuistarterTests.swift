@@ -1,14 +1,14 @@
 //
-//  rock_templateTests.swift
+//  LskiteuistarterTests.swift
 //  appTests
 //
 //  Created by Joseph Ivie on 3/1/24.
 //
 
 import XCTest
-@testable import rock_template
+@testable import app
 
-final class rock_templateTests: XCTestCase {
+final class LskiteuistarterTests: XCTestCase {
 
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.

@@ -1,5 +1,5 @@
 //
-//  rock_templateUITestsLaunchTests.swift
+//  LskiteuistarterUITestsLaunchTests.swift
 //  appUITests
 //
 //  Created by Joseph Ivie on 3/1/24.
@@ -7,7 +7,7 @@
 
 import XCTest
 
-final class rock_templateUITestsLaunchTests: XCTestCase {
+final class LskiteuistarterUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

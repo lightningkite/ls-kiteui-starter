@@ -10,9 +10,9 @@
 		18B1699A2B926C4400D89B98 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169992B926C4400D89B98 /* AppDelegate.swift */; };
 		18B169A32B926C4600D89B98 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 18B169A22B926C4600D89B98 /* Assets.xcassets */; };
 		18B169A62B926C4600D89B98 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 18B169A42B926C4600D89B98 /* LaunchScreen.storyboard */; };
-		18B169B12B926C4600D89B98 /* rock_templateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169B02B926C4600D89B98 /* rock_templateTests.swift */; };
-		18B169BB2B926C4600D89B98 /* rock_templateUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169BA2B926C4600D89B98 /* rock_templateUITests.swift */; };
-		18B169BD2B926C4600D89B98 /* rock_templateUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169BC2B926C4600D89B98 /* rock_templateUITestsLaunchTests.swift */; };
+		18B169B12B926C4600D89B98 /* LskiteuistarterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169B02B926C4600D89B98 /* LskiteuistarterTests.swift */; };
+		18B169BB2B926C4600D89B98 /* LskiteuistarterUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169BA2B926C4600D89B98 /* LskiteuistarterUITests.swift */; };
+		18B169BD2B926C4600D89B98 /* LskiteuistarterUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B169BC2B926C4600D89B98 /* LskiteuistarterUITestsLaunchTests.swift */; };
 		2816F2B2C389BD3F97225124 /* Pods_app_appUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 44DD9CDF94C2409B1E2ECD23 /* Pods_app_appUITests.framework */; };
 		33DBD6437F2A809AC4C8CB0E /* Pods_appTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4D78ED94F1209123C080F89 /* Pods_appTests.framework */; };
 		B7B0439130B10F7200EBADB7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B0438E30B10F7200EBADB7 /* SceneDelegate.swift */; };
@@ -44,10 +44,10 @@
 		18B169A52B926C4600D89B98 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		18B169A72B926C4600D89B98 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		18B169AC2B926C4600D89B98 /* appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = appTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		18B169B02B926C4600D89B98 /* rock_templateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = rock_templateTests.swift; sourceTree = "<group>"; };
+		18B169B02B926C4600D89B98 /* LskiteuistarterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LskiteuistarterTests.swift; sourceTree = "<group>"; };
 		18B169B62B926C4600D89B98 /* appUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = appUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		18B169BA2B926C4600D89B98 /* rock_templateUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = rock_templateUITests.swift; sourceTree = "<group>"; };
-		18B169BC2B926C4600D89B98 /* rock_templateUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = rock_templateUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		18B169BA2B926C4600D89B98 /* LskiteuistarterUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LskiteuistarterUITests.swift; sourceTree = "<group>"; };
+		18B169BC2B926C4600D89B98 /* LskiteuistarterUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LskiteuistarterUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		34E4FB182CF690D100F08B61 /* OpenMeasurement-LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OpenMeasurement-LICENSE"; sourceTree = "<group>"; };
 		34E4FB1A2CF690D100F08B61 /* GoogleMobileAds.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:EQHXZ8M8AV:Google LLC"; lastKnownFileType = wrapper.xcframework; path = GoogleMobileAds.xcframework; sourceTree = "<group>"; };
 		34E4FB1B2CF690D100F08B61 /* GoogleMobileAdsPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleMobileAdsPlaceholder.swift; sourceTree = "<group>"; };
@@ -135,7 +135,7 @@
 		18B169AF2B926C4600D89B98 /* appTests */ = {
 			isa = PBXGroup;
 			children = (
-				18B169B02B926C4600D89B98 /* rock_templateTests.swift */,
+				18B169B02B926C4600D89B98 /* LskiteuistarterTests.swift */,
 			);
 			path = appTests;
 			sourceTree = "<group>";
@@ -143,8 +143,8 @@
 		18B169B92B926C4600D89B98 /* appUITests */ = {
 			isa = PBXGroup;
 			children = (
-				18B169BA2B926C4600D89B98 /* rock_templateUITests.swift */,
-				18B169BC2B926C4600D89B98 /* rock_templateUITestsLaunchTests.swift */,
+				18B169BA2B926C4600D89B98 /* LskiteuistarterUITests.swift */,
+				18B169BC2B926C4600D89B98 /* LskiteuistarterUITestsLaunchTests.swift */,
 			);
 			path = appUITests;
 			sourceTree = "<group>";
@@ -280,7 +280,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 18B169912B926C4400D89B98 /* Build configuration list for PBXProject "app" */;
+			buildConfigurationList = 18B169912B926C4400D89B98 /* Build configuration list for PBXProject "LSKiteUIStarter" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -451,7 +451,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				18B169B12B926C4600D89B98 /* rock_templateTests.swift in Sources */,
+				18B169B12B926C4600D89B98 /* LskiteuistarterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -459,8 +459,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				18B169BB2B926C4600D89B98 /* rock_templateUITests.swift in Sources */,
-				18B169BD2B926C4600D89B98 /* rock_templateUITestsLaunchTests.swift in Sources */,
+				18B169BB2B926C4600D89B98 /* LskiteuistarterUITests.swift in Sources */,
+				18B169BD2B926C4600D89B98 /* LskiteuistarterUITestsLaunchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -713,7 +713,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MARKETING_VERSION = 1.2.14;
-				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.rock.template.appTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.lskiteuistarter.appTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -734,7 +734,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MARKETING_VERSION = 1.2.14;
-				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.rock.template.appTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.lskiteuistarter.appTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -753,7 +753,7 @@
 				DEVELOPMENT_TEAM = EF4N5K3F2Q;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.2.14;
-				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.rock.template.appUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.lskiteuistarter.appUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -772,7 +772,7 @@
 				DEVELOPMENT_TEAM = EF4N5K3F2Q;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.2.14;
-				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.rock.template.appUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lightningkite.lskiteuistarter.appUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -784,7 +784,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		18B169912B926C4400D89B98 /* Build configuration list for PBXProject "app" */ = {
+		18B169912B926C4400D89B98 /* Build configuration list for PBXProject "LSKiteUIStarter" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				18B169BE2B926C4600D89B98 /* Debug */,
