@@ -39,8 +39,6 @@ class MembersPage : Page {
         }
 
         scrolling.col {
-            centered.h2("Members")
-
             textInput {
                 hint = "Search by name or email"
                 content bind search

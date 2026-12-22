@@ -52,7 +52,6 @@ class SecurityPage : Page {
 
         scrolling.col {
             centered.sizeConstraints(maxWidth = 40.rem).col {
-                h1("Security")
                 card.frame {
                     reactive {
                         clearChildren()

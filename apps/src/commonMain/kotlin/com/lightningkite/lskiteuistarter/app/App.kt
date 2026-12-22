@@ -76,6 +76,7 @@ fun ViewWriter.app(navigator: PageNavigator) {
         ::navItems {
             listOf(
                 NavLink(title = "Home", icon = Icon.home) { HomePage() },
+                NavLink(title = "Members", icon = Icon.group) { MembersPage() },
                 NavLink(title = "Security", icon = Icon.security) { SecurityPage() },
             )
         }
