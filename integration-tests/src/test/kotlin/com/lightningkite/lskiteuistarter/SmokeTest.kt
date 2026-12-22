@@ -21,7 +21,13 @@ import com.lightningkite.lskiteuistarter.app.sdk.sessionCookieChanged
 import com.lightningkite.reactive.context.await
 import com.lightningkite.lskiteuistarter.app.views.HomePage
 import com.lightningkite.lskiteuistarter.app.views.LoginPage
+import com.lightningkite.lskiteuistarter.api.data.AppReleaseEndpoints
+import com.lightningkite.lskiteuistarter.app.sdk.apiOverride
+import com.lightningkite.services.database.Query
+import com.lightningkite.services.database.insertOne
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -141,5 +147,21 @@ class SmokeTest {
         // Asking again goes back to the server, which must no longer accept the cookie.
         sessionCookieChanged.value++
         assertNull(currentSession.await())
+    }
+
+    /** [com.lightningkite.lskiteuistarter.app.views.checkAppVersion] asks on launch, whether or not anyone is signed in. */
+    @Test
+    fun appReleasesAreReadableBeforeSigningIn() = integrationTest(
+        initialPage = LoginPage(),
+        setup = {
+            AppReleaseEndpoints.info.table().insertOne(AppRelease(version = "1.0", platform = AppPlatform.iOS, requiredUpdate = true))
+        },
+    ) {
+        assertEquals(listOf("1.0"), apiOverride.value!!.appRelease.query(Query()).map { it.version })
+    }
+
+    @Test
+    fun uploadsNeedASignedInUser() = integrationTest(initialPage = LoginPage()) {
+        assertEquals(401, assertFailsWith<LsErrorException> { apiOverride.value!!.organization.logoUpload.getFileUploadUrl() }.error.http)
     }
 }
