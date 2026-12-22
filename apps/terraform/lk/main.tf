@@ -38,7 +38,7 @@ module "web" {
     aws.acm = aws.acm
   }
 
-  dist_folder = "../../build/vite/dist"
+  dist_folder = "../../build/dist/js/production"
 
   deployment_name  = "lskiteuistarter"
   domain_name      = "app.lskiteuistarter.cs.lightningkite.com"

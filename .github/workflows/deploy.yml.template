@@ -21,9 +21,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build production web bundle
-        run: ./gradlew :apps:viteBuild
-
       - name: Deploy web to AWS
         run: ./gradlew :apps:deployWebdefault
         env:
@@ -52,5 +49,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: server-lambda
-          path: server/build/libs/*-lambda.jar
+          path: server/build/dist/lambda
           retention-days: 30

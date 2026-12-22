@@ -9,7 +9,7 @@ platform :android do
 
   # Upload the already-built AAB to the Play Store internal testing track.
   # The AAB is built and signed by Gradle before this lane is called
-  # (see the publishAndroid task in apps/build.gradle.kts).
+  # (see the publishAndroid task in apps-android/build.gradle.kts).
   #
   # First submission to a brand-new app must be done manually via Play Console;
   # all subsequent uploads use this lane.

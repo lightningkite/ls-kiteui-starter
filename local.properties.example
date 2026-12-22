@@ -6,7 +6,7 @@ signingPassword=
 signingAlias=
 signingAliasPassword=
 
-# Play Store publishing (required for ./gradlew :apps:publishAndroid)
+# Play Store publishing (required for ./gradlew :apps-android:publishAndroid)
 playStoreJsonKeyPath=local/play-store-key.json
 
 # iOS publishing (required for ./gradlew :apps:publishIos)

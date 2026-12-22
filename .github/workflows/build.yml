@@ -23,14 +23,14 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run server tests
-        run: ./gradlew :server:test
+      - name: Run tests
+        run: ./gradlew :server:test :integration-tests:test
 
       - name: Build web frontend (development)
-        run: ./gradlew :apps:jsBrowserDevelopmentWebpack
+        run: ./gradlew :apps:jsBundleDevelopment
 
       - name: Build web frontend (production)
-        run: ./gradlew :apps:viteBuild
+        run: ./gradlew :apps:jsBundleProduction
 
       - name: Upload test reports on failure
         if: failure()
@@ -39,5 +39,5 @@ jobs:
           name: test-reports
           path: |
             server/build/reports/tests/
-            apps/build/reports/tests/
+            integration-tests/build/reports/tests/
           retention-days: 14
