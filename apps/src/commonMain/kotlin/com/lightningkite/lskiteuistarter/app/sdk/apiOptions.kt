@@ -14,7 +14,8 @@ enum class ApiOption(val apiName: String, val http: String, val ws: String) {
 //    Staging("Staging", "https://", "wss://"),
 //    Dev("Dev", "https://", "wss://"),
     SameServer("Same Server", "/api", "/api"),
-    Local("Local", "http://localhost:8080", "ws://localhost:8080"),
+    // Through the Vite proxy, because the server scopes the session cookie to publicUrl's path.
+    Local("Local", "http://localhost:8941/api", "ws://localhost:8941/api"),
     ;
 
     val baseFetcher
