@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- allowBackup="false" covers cloud backups; since Android 12, copying to a new phone needs its own rule.
+     The saved session and the answer to the notification prompt belong to this device. -->
+<data-extraction-rules>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+    </device-transfer>
+</data-extraction-rules>
