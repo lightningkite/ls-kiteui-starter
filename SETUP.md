@@ -4,11 +4,11 @@
   ```
   kotlinc -script personalize.main.kts
   ```
-  If you created the project with `init.sh`, the package is already renamed and this script won't run. Instead, set the root users in `UserEndpoints.kt`, and search for `LS KiteUI Starter`, `LSKiteUIStarter` and `ls-kiteui-starter` to replace the remaining names. The last one includes the Terraform state keys, which must be unique to your app.
+  If you created the project with `init.sh`, it is already renamed and this script won't run. Instead, replace the root user `root@example.com` in `UserEndpoints.kt`, and search for `LSKiteUIStarter` to rename the Xcode project.
 - [ ] **Run it.** Follow "Running it" in [README.md](README.md), then run the tests.
-- [ ] **Firebase** (push notifications). Create your own Firebase project and replace the template's credentials in:
+- [ ] **Firebase** (push notifications). Both scripts remove the template's Firebase project, and web push stays off until you fill in your own. Create one and put its values in:
   - `apps/src/jsMain/resources/public/firebase-messaging-sw.js` (the `firebase.initializeApp({...})` block)
-  - `fcmSetup.js.kt` in `apps/src/jsMain` (the `firebaseAppOptions[...]` block and `vapidKey`)
+  - `fcmSetup.js.kt` in `apps/src/jsMain` (`firebaseAppOptions` and `vapidKey`)
   - `apps-android/google-services.json` (download it from the Firebase console)
   - `apps-ios/app/GoogleService-Info.plist` (download it too, and add it to the `app` target in Xcode)
 - [ ] **iOS signing.** Set your development team in Xcode, unless you passed `iosTeamId` to the script.
@@ -18,5 +18,6 @@
   - `apps/terraform/default/main.tf`, and delete or change `apps/terraform/lk`.
   - `settings.example.json` is for local use only. On other hosts, generate your own `secretBasis` (`openssl rand -base64 64 | tr -d '\n'`), keep `refreshTokenCookieSecure` on, and list your real domains in `cors`.
 - [ ] **Passkeys.** Set `webUrl` to your web app's URL; passkeys are bound to its domain. They work on the web as they are. For the native apps, add each app's origin to `allowedOrigins` in `UserAuth.webAuthN` (`https://<domain>` for iOS, `android:apk-key-hash:<base64url SHA-256 of the signing cert>` for Android, one per signing key) and serve `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` from that domain. Until then, expect passkeys to fail there.
+- [ ] **App store review.** Reviewers can't read emailed codes. While a review is running, set `appStoreTesterPassword` on the server (on AWS, add `appStoreTesterPassword.byVariable()` to `deployments.kt`) and give them that password with the tester's email (in `UserEndpoints.kt`). It takes effect at the next deployment, as does removing it.
 - [ ] **Store links.** Once the apps are published, add the store URL in the commented-out button in `checkAppVersion.kt`.
 - [ ] **Clean up.** Delete `personalize.main.kts`, `init.sh`, this file, and the line in `README.md` that points here.

@@ -17,18 +17,20 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.w3c.notifications.*
 import org.w3c.workers.*
 
+// TODO: Replace with your own Firebase project information, here, in finishSetup and in firebase-messaging-sw.js.
+// While projectId is blank, web push is off and nobody is asked to allow it.
+private val firebaseAppOptions = object {}.unsafeCast<FirebaseOptions>().apply {
+    apiKey = "AIzaSyCL8CNiVYE-JoF3JxJffpgHjHV8wfMdqTY"
+    authDomain = "ls-kiteui-starter-project.firebaseapp.com"
+    projectId = "ls-kiteui-starter-project"
+    storageBucket = "ls-kiteui-starter-project.firebasestorage.app"
+    messagingSenderId = "763812266707"
+    appId = "1:763812266707:web:3ee91ef35b45b8e70c0a26"
+}
+
 actual fun fcmSetup(): Unit {
     try {
-        val firebaseAppOptions: dynamic = object {}
-        // TODO: Replace with your own Firebase project information.
-        firebaseAppOptions["apiKey"] = "AIzaSyCL8CNiVYE-JoF3JxJffpgHjHV8wfMdqTY"
-        firebaseAppOptions["authDomain"] = "ls-kiteui-starter-project.firebaseapp.com"
-        firebaseAppOptions["projectId"] = "ls-kiteui-starter-project"
-        firebaseAppOptions["storageBucket"] = "ls-kiteui-starter-project.firebasestorage.app"
-        firebaseAppOptions["messagingSenderId"] = "763812266707"
-        firebaseAppOptions["appId"] = "1:763812266707:web:3ee91ef35b45b8e70c0a26"
-
-        val app = initializeApp(firebaseAppOptions.unsafeCast<FirebaseOptions>())
+        val app = initializeApp(firebaseAppOptions)
         val messaging = getMessaging(app)
 
         window.navigator.serviceWorker
@@ -104,6 +106,7 @@ actual suspend fun requestNotificationPermissions(): Unit {
 }
 
 actual suspend fun notificationPermissions(): Boolean? {
+    if (firebaseAppOptions.projectId.isNullOrEmpty()) return false
     return if (js("'Notification' in window").unsafeCast<Boolean>())
         when (Notification.permission) {
             NotificationPermission.GRANTED -> true

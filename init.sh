@@ -18,6 +18,8 @@ set -eu
 REPO="lightningkite/ls-kiteui-starter"
 TEMPLATE_PACKAGE="com.lightningkite.lskiteuistarter"
 TEMPLATE_NAME="lskiteuistarter"
+TEMPLATE_KEBAB_NAME="ls-kiteui-starter"
+TEMPLATE_TITLE="LS KiteUI Starter"
 # Files that make sense in the template repo but not in a user's project.
 TEMPLATE_ONLY_FILES="init.sh"
 # -----------------------------------------------------------------------------
@@ -74,18 +76,25 @@ for f in $TEMPLATE_ONLY_FILES; do rm -f "$f"; done
 find . -type d -path "*/$(printf '%s' "$TEMPLATE_PACKAGE" | tr . /)" | grep -q . \
   || { cd ..; rm -rf "$NAME"; die "$REPO@$REF does not use package $TEMPLATE_PACKAGE; nothing to rename"; }
 
+# Your app must not use the template's Firebase project; push stays off until you fill in your own.
+rm -f apps-android/google-services.json
+perl -pi -e 's/((?:apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|vapidKey)(?:"\])?\s*[:=]\s*)"[^"]*"/$1""/' \
+  apps/src/jsMain/resources/public/firebase-messaging-sw.js \
+  "apps/src/jsMain/kotlin/$(printf '%s' "$TEMPLATE_PACKAGE" | tr . /)/app/utils/fcmSetup.js.kt"
+
 # 1. Rewrite package and project name inside text files only.
 OLD_PKG_RE=$(printf '%s' "$TEMPLATE_PACKAGE" | sed 's/\./\\./g')
+OLD_PATH=$(printf '%s' "$TEMPLATE_PACKAGE" | tr . /)
+NEW_PATH=$(printf '%s' "$PACKAGE" | tr . /)
+KEBAB=$(printf '%s' "$NAME" | tr '_' '-' | tr '[:upper:]' '[:lower:]') # Names Terraform state and AWS resources
 find . -type f \( -name '*.kt' -o -name '*.kts' -o -name '*.gradle' -o -name '*.java' \
   -o -name '*.swift' -o -name '*.xml' -o -name '*.json' -o -name '*.properties' \
   -o -name '*.plist' -o -name '*.pbxproj' -o -name '*.xcscheme' -o -name '*.yml' \
   -o -name '*.yaml' -o -name '*.toml' -o -name '*.md' -o -name '*.html' \
-  -o -name '*.tf' -o -name '*.conf' -o -name '*.env*' \) \
-  -exec perl -pi -e "s/$OLD_PKG_RE/$PACKAGE/g; s/\Q$TEMPLATE_NAME\E/$NAME/g" {} +
+  -o -name Fastfile -o -name '*.tf' -o -name '*.conf' -o -name '*.env*' \) \
+  -exec perl -pi -e "s/$OLD_PKG_RE/$PACKAGE/g; s#$OLD_PATH#$NEW_PATH#g; s/$TEMPLATE_KEBAB_NAME/$KEBAB/g; s/$TEMPLATE_TITLE/$NAME/g; s/\Q$TEMPLATE_NAME\E/$NAME/g" {} +
 
 # 2. Move source directories com/lightningkite/lskiteuistarter -> new package path.
-OLD_PATH=$(printf '%s' "$TEMPLATE_PACKAGE" | tr . /)
-NEW_PATH=$(printf '%s' "$PACKAGE" | tr . /)
 if [ "$OLD_PATH" != "$NEW_PATH" ]; then
   find . -type d -path "*/$OLD_PATH" > .lskite-dirs
   while IFS= read -r dir; do
@@ -117,4 +126,5 @@ echo "Done. Created ./$NAME with package $PACKAGE."
 echo
 echo "Next:"
 echo "  cd $NAME"
+echo "  Set the root user in UserEndpoints.kt, then follow SETUP.md"
 echo "  ./gradlew build"

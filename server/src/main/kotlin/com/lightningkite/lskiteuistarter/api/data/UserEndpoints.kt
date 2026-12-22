@@ -55,9 +55,9 @@ object UserEndpoints : ServerBuilder() {
                 read = admin or self,
                 update = admin or self,
                 updateRestrictions = updateRestrictions {
-                    it.role.requires(admin) { it.inside(allowedRoles) }
                     // Whoever receives this email can sign in as this user.
                     it.email.requires(admin)
+                    it.role.requires(admin) { it.inside(allowedRoles) }
                 },
                 delete = admin or self,
             )
@@ -116,6 +116,7 @@ object UserEndpoints : ServerBuilder() {
             )
         )
 
-        root("brady@lightningkite.com".toEmailAddress())
+        // Replace this: example.com gets no mail, so on a real server nobody can sign in as this user.
+        root("root@example.com".toEmailAddress())
     }
 }

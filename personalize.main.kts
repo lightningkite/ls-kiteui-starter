@@ -33,7 +33,8 @@ fun personalize(
         .filter { it.name != "personalize.main.kts" && it.name != "init.sh" }
 
     val userEndpoints = File("server/src/main/kotlin/com/lightningkite/lskiteuistarter/api/data/UserEndpoints.kt")
-    val rootUserLine = """        root("brady@lightningkite.com".toEmailAddress())"""
+    val rootUserLine = """        // Replace this: example.com gets no mail, so on a real server nobody can sign in as this user.
+        root("root@example.com".toEmailAddress())"""
     val testerEmail = "appstoretester@lightningkite.com"
     check(userEndpoints.exists()) { "This project has already been renamed, by this script or init.sh. Make further changes by hand." }
     val userEndpointsText = userEndpoints.readText()
@@ -43,6 +44,19 @@ fun personalize(
             .replace(rootUserLine, rootUsers.joinToString("\n") { """        root("$it".toEmailAddress())""" })
             .replace(testerEmail, appStoreTesterEmail)
     )
+
+    println("Removing the template's Firebase project...")
+    val firebaseValue = Regex("""((?:apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|vapidKey)(?:"])?\s*[:=]\s*)"[^"]*"""")
+    for (path in listOf(
+        "apps/src/jsMain/kotlin/com/lightningkite/lskiteuistarter/app/utils/fcmSetup.js.kt",
+        "apps/src/jsMain/resources/public/firebase-messaging-sw.js",
+    )) {
+        val file = File(path)
+        val text = file.readText()
+        check(firebaseValue in text) { "$path no longer has the Firebase values this script clears; update the script." }
+        file.writeText(text.replace(firebaseValue) { "${it.groupValues[1]}\"\"" })
+    }
+    File("apps-android/google-services.json").delete()
 
     println("Renaming to $appName ($packageName)...")
     for (file in projectFiles().filter { it.isFile && it.canRead() }) {
@@ -56,7 +70,7 @@ fun personalize(
             .replace(oldPackage.replace('.', '/'), packageName.replace('.', '/'))
             .replace("LS KiteUI Starter", appName)
             .replace("LSKiteUIStarter", xcodeProjectName)
-            .replace(Regex("ls-kiteui-starter(?!-project)"), kebabName) // ls-kiteui-starter-project is the Firebase project
+            .replace("ls-kiteui-starter", kebabName)
             .replace("Lskiteuistarter", simpleName.replaceFirstChar { it.uppercase() })
             .replace("lskiteuistarter", simpleName)
             .let {
