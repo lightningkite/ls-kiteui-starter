@@ -14,12 +14,15 @@ addEventListener("notificationclick", (event) => {
             includeUncontrolled: true,
         });
 
+        const target = new URL(url, self.location.origin);
         let chatClient;
 
         // Let's see if we already have a chat window open:
         for (const client of allClients) {
             console.log("Checking client ", client.url)
-            if(client.url !== new URL(url, self.location.origin).href) continue
+            // A link to "/" just means the app, which will have moved on to another page.
+            const opensApp = target.pathname === "/" && new URL(client.url).origin === target.origin
+            if(client.url !== target.href && !opensApp) continue
 
             client.focus();
             chatClient = client;
