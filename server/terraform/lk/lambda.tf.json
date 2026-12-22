@@ -224,7 +224,7 @@
                 ],
                 "exposedHeaders": [],
                 "allowCredentials": true,
-                "cacheLength": "PT10S",
+                "cacheLength": "PT24H",
                 "forbidOnMatchFail": true
             },
             "secretBasis": "${random_password.secretBasis.result}",

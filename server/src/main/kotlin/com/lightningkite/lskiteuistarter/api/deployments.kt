@@ -83,7 +83,7 @@ object LkEnv : TerraformAwsServerlessDomainBuilder<Server>(Server) {
         val webAddress = "https://app.lskiteuistarter.cs.lightningkite.com"
         webUrl.direct(webAddress)
         // The server's own address is for its admin page.
-        cors.direct(CorsSettings.forProduction(webAddress, "https://$domain"))
+        cors.direct(CorsSettings.forProduction(webAddress, "https://$domain").copy(cacheLength = 1.days))
         notifications.byVariable()
 
         loggingSettings.direct(
