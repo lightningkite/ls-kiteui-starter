@@ -71,11 +71,9 @@ val currentSession: Reactive<UserSession?> = rememberSuspending {
     }
 }
 
-val currentSessionFailed = BasicListenable()
 val currentSessionNotNull = remember {
     val result = currentSession()
     if (result == null) {
-        currentSessionFailed.invokeAll()
         launch { deregisterToken() }
         throw CancellationException("No session found")
     }
@@ -91,12 +89,9 @@ suspend fun deregisterToken() {
 
 fun ExceptionHandlersTree.installLoggedOutErrors() {
     this += ExceptionToMessage<LsErrorException>(3.0f) {
-        if (it.error.message != "Session has been terminated.") return@ExceptionToMessage null
+        if (it.error.http != 401) return@ExceptionToMessage null
 
-        currentSessionFailed.invokeAll()
-        ExceptionMessage(
-            "Logged Out",
-            "You have been logged out, you will be redirected to the Landing page.",
-        )
+        sessionCookieChanged.value++
+        ExceptionMessage("Logged Out", "You have been logged out. Please sign in again.")
     }
 }

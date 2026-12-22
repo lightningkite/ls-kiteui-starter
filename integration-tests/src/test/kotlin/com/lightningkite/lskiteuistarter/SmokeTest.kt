@@ -5,7 +5,17 @@ import com.lightningkite.lskiteuistarter.api.*
 import com.lightningkite.lskiteuistarter.app.*
 import com.lightningkite.lskiteuistarter.app.views.*
 
+import com.lightningkite.kiteui.exceptions.installSmartHandlers
+import com.lightningkite.kiteui.navigation.Page
+import com.lightningkite.kiteui.navigation.pageNavigator
+import com.lightningkite.kiteui.views.ElementWriter
+import com.lightningkite.kiteui.views.direct.*
+import com.lightningkite.lightningserver.auth.accessTokenFromCookie
 import com.lightningkite.lskiteuistarter.app.sdk.currentSession
+import com.lightningkite.lskiteuistarter.app.sdk.installLoggedOutErrors
+import com.lightningkite.lskiteuistarter.app.views.LandingPage
+import com.lightningkite.reactive.context.invoke
+import com.lightningkite.reactive.context.reactive
 import com.lightningkite.lskiteuistarter.app.sdk.sessionCookieChanged
 import com.lightningkite.reactive.context.await
 import com.lightningkite.lskiteuistarter.app.views.HomePage
@@ -64,6 +74,35 @@ class SmokeTest {
         currentSession.await()!!.api.userAuth.terminateSession()
         sessionCookieChanged.value++
         waitForText("Sign in to get started")
+    }
+
+    /** The server ends the session while the app is open; the next request that fails with a 401 must lead to LoginPage. */
+    @Test
+    fun endedSessionErrorRedirectsToLogin() = integrationTest(
+        initialPage = SessionEndedPage(),
+        setup = {
+            val user = createUser()
+            loginAs(user)
+        },
+    ) {
+        waitForText("Do something")
+        currentSession.await()!!.api.userAuth.terminateSession()
+        click(findClickable("Do something").single().path)
+        waitForText("Sign in to get started")
+    }
+
+    private class SessionEndedPage : Page {
+        override fun ElementWriter.CanAddTheme.render() {
+            context.exceptionHandlers.installSmartHandlers()
+            context.exceptionHandlers.installLoggedOutErrors()
+            reactive {
+                if (currentSession() == null) context.pageNavigator.reset(LandingPage())
+            }
+            button {
+                text("Do something")
+                onClick { currentSession.await()!!.api.userAuth.accessTokenFromCookie().invoke() }
+            }
+        }
     }
 
     @Test
