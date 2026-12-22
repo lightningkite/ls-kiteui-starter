@@ -2,7 +2,7 @@
 # Start the Vite frontend dev server if not already running
 # Usage: ./testing/start-frontend.sh
 #
-# Uses port 8941 (configured in apps/vite/vite.config.mjs.template)
+# Uses port 8941 (configured in apps/vite/vite.config.mjs)
 # Vite proxies /api requests to backend on port 8081
 
 set -e

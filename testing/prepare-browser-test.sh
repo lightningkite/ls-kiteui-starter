@@ -56,7 +56,7 @@ if [[ -f "$TOKEN_FILE" ]]; then
     TOKEN=$(cat "$TOKEN_FILE")
 fi
 
-# Frontend is on port 8941 (configured in apps/vite/vite.config.mjs.template)
+# Frontend is on port 8941 (configured in apps/vite/vite.config.mjs)
 FRONTEND_PORT=8941
 echo ""
 
