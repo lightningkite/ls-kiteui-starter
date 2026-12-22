@@ -4,8 +4,6 @@ Scripts for manual and browser testing of the application.
 
 **Port Configuration:** Backend: 8081, Frontend: 8941 (via Vite proxy to backend)
 
-**For other projects:** See `SETUP-GUIDE.md` for how to adapt this testing infrastructure to different ports or projects.
-
 ## Quick Start
 
 ```bash
@@ -15,7 +13,7 @@ Scripts for manual and browser testing of the application.
 
 This script:
 1. Stops the servers these scripts started earlier (never anything else on 8081 or 8941)
-2. Seeds sample data (`seed` command, debug servers only), saves the seeded admin's refresh token to `.admin-token`, and starts the backend on port 8081
+2. Seeds sample data (`seed` command, debug servers only), saves two refresh tokens for the seeded admin, and starts the backend on port 8081
 3. Starts frontend on port 8941 (Vite with proxy to backend)
 4. Outputs Chrome integration instructions
 
@@ -35,7 +33,8 @@ mcp__claude-in-chrome__navigate(tabId=..., url='http://localhost:8941')
 
 # 3. Inject a refresh token (IMPORTANT: use SameServer, not Local!)
 #    `sessionToken` is where old app versions kept it; on load the app moves it into the
-#    HttpOnly RefreshToken cookie and clears it.  See "Sessions" below.
+#    HttpOnly RefreshToken cookie and clears it.  A token works for one browser only: to log in again, run
+#    prepare-browser-test.sh again, or sign in as admin@example.com with the code printed in .backend.log.
 mcp__claude-in-chrome__javascript_tool(tabId=..., text='''
   localStorage.setItem('apiOption', '"SameServer"');
   localStorage.setItem('sessionToken', '"<token-from-.admin-token>"');
@@ -47,7 +46,7 @@ mcp__claude-in-chrome__computer(tabId=..., action='screenshot')
 mcp__claude-in-chrome__find(tabId=..., query='login button')
 ```
 
-**CRITICAL:** Use `"SameServer"` API option, NOT `"Local"`. SameServer routes requests through Vite's proxy to the backend on port 8081. Local goes directly to port 8080 (wrong server).
+**CRITICAL:** Use `"SameServer"` API option, NOT `"Local"`. SameServer uses the page's own address; Local always uses http://localhost:8941.
 
 ## Sessions
 
@@ -65,7 +64,7 @@ it to `POST auth/session/token/set-cookie`, then gets access tokens from `POST a
 Refresh tokens are no longer accepted as bearer credentials.  To call the API by hand, exchange one first:
 
 ```bash
-ACCESS=$(curl -s -X POST http://localhost:8081/auth/session/token/simple -H 'Content-Type: application/json' -d "\"$(cat testing/.admin-token)\"" | tr -d '"')
+ACCESS=$(curl -s -X POST http://localhost:8081/auth/session/token/simple -H 'Content-Type: application/json' -d "\"$(cat testing/.admin-api-token)\"" | tr -d '"')
 curl -H "Authorization: $ACCESS" http://localhost:8081/auth/session/self
 ```
 
@@ -76,7 +75,7 @@ curl -H "Authorization: $ACCESS" http://localhost:8081/auth/session/self
 | Script | Purpose |
 |--------|---------|
 | `prepare-browser-test.sh` | All-in-one: stops our servers, starts fresh, outputs instructions |
-| `start-backend.sh` | Seed sample data, save the seeded admin's refresh token, start backend on :8081 |
+| `start-backend.sh` | Seed sample data, save the seeded admin's refresh tokens, start backend on :8081 |
 | `start-frontend.sh` | Start Vite frontend on :8941 |
 | `start-all.sh` | Start backend + frontend |
 | `stop-all.sh` | Stop the servers these scripts started (PIDs in `.backend.pid`, `.frontend.pid`) |
@@ -84,12 +83,13 @@ curl -H "Authorization: $ACCESS" http://localhost:8081/auth/session/self
 
 ## Configuration Files
 
-- `settings.testing.json` - Server settings (port 8081, debug mode, console email)
-- `apps/vite/vite.config.mjs.template` - Vite config (port 8941 with `strictPort`, proxy to 8081), copied to the gitignored `apps/vite/vite.config.mjs`
+- `settings.testing.json` - Server settings (port 8081, debug mode, console email).  Gitignored; `start-backend.sh` copies it from `settings.example.json` when it is missing
+- `apps/vite/vite.config.mjs` - Vite config (port 8941 with `strictPort`, proxy to 8081)
 
 ## Generated Files (gitignored)
 
-- `.admin-token` - Refresh token for the seeded admin (admin@example.com), printed by `seed`
+- `.admin-token` - Refresh token for the seeded admin (admin@example.com), for one browser login
+- `.admin-api-token` - Another one, for `api.sh`
 - `.seed.log` - Seed command output
 - `.backend.log` - Backend server output
 - `.frontend.log` - Vite server output
@@ -103,9 +103,6 @@ curl -H "Authorization: $ACCESS" http://localhost:8081/auth/session/self
 ./gradlew :server:generateSdk
 # Then restart frontend
 ```
-
-### Login works but immediately logs out
-You're using the wrong API option. Must use `SameServer`, not `Local`.
 
 ### Server won't start
 ```bash
@@ -122,7 +119,7 @@ cat testing/.frontend.log  # Check error logs
 
 ### Token not working
 The injected `sessionToken` is moved into the cookie on the next load, then removed; a token the server rejects is
-just removed (you stay logged out).  The token format in localStorage must include inner quotes:
+just removed (you stay logged out).  A token that was already used in a browser is rejected.  The token format in localStorage must include inner quotes:
 ```javascript
 // CORRECT
 localStorage.setItem('sessionToken', '"refresh/User/uuid:token"');
@@ -131,10 +128,8 @@ localStorage.setItem('sessionToken', '"refresh/User/uuid:token"');
 localStorage.setItem('sessionToken', 'refresh/User/uuid:token');
 ```
 
-## Adapting to Other Projects
+## Changing the ports
 
-See `SETUP-GUIDE.md` for:
-- Complete list of files that need port changes
-- Checklist for new project setup
-- Common issues and solutions
-- Port allocation suggestions for multiple projects
+To run two projects at once, give one of them other ports.  Backend: `settings.testing.json`, `settings.example.json`, `BACKEND_PORT` in
+`apps/vite/vite.config.mjs`, and the scripts in this folder.  Frontend: the same files (`cors`, `publicUrl`, `wsUrl`
+and `webUrl` in the settings), `ApiOption.Local` in `apiOptions.kt`, and the `webUrl` default in `Server.kt`.

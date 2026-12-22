@@ -1,71 +1,45 @@
 # LS KiteUI Starter
 
-A Kotlin multiplatform starter template using [KiteUI](https://github.com/lightningkite/kiteui) for the frontend and [Lightning Server](https://github.com/lightningkite/lightning-server) for the backend. Supports Android, iOS, and web (JS) on the frontend, with a JVM backend that can deploy to AWS Lambda.
+A Kotlin multiplatform app: [KiteUI](https://github.com/lightningkite/kiteui) on Android, iOS and the web, with a [Lightning Server](https://github.com/lightningkite/lightning-server) backend that can deploy to AWS Lambda.
 
-## Module Breakdown
+**Just copied the template?** Work through [SETUP.md](SETUP.md) first.
+
+## Modules
 
 | Module | Purpose |
 |--------|---------|
-| `shared/` | Multiplatform data models shared between client and server (`User`, `FcmToken`, etc.) |
-| `server/` | JVM backend — Lightning Server endpoints, authentication, email, push notifications |
-| `apps/` | KiteUI multiplatform frontend — Android, iOS, and web targets |
-| `local/` | Local dev files (database files, temp artifacts); gitignored |
-| `testing/` | Scripts for AI-assisted browser testing |
+| `shared/` | Data models shared by the app and the server |
+| `server/` | Backend: endpoints, authentication, email, push notifications |
+| `apps/` | The app itself, for Android, iOS and the web |
+| `apps-android/`, `apps-ios/` | The Android and Xcode projects that package it |
+| `integration-tests/` | Runs the app's pages against the real server in one process |
+| `testing/` | Scripts that start everything for browser testing; see [testing/README.md](testing/README.md) |
+| `local/` | Local database and files; gitignored |
 
-## Quick Start
+## Running it
 
-### 1. Personalize the template
-
-Fill in your app name and package in `personalize.main.kts`, then run:
-
-```bash
-kotlinc -script personalize.main.kts
-```
-
-### 2. Configure settings
+You need JDK 17 and the Android SDK (`ANDROID_HOME`, or `sdk.dir=...` in `local.properties`).
 
 ```bash
-cp settings.suggested.json settings.json
-# Edit settings.json with your database, email, and notification config
+cp settings.example.json settings.json    # once; local-only values, gitignored after copying
+./gradlew :server:dev                     # prepares the database, then serves on http://localhost:8081
+./gradlew :apps:jsViteDev                 # in a second terminal: the web app on http://localhost:8941
 ```
 
-### 3. Start the server
+Open http://localhost:8941 and sign in with any email address. The login code is printed in the server's output.
+
+To fill the database with sample data, stop the server and run `./gradlew :server:run --args="seed"`. Then sign in as `admin@example.com`.
+
+Android and iOS reach the server through the web app's address too, so keep both commands running. For an Android device or emulator, first run `adb reverse tcp:8941 tcp:8941`.
+
+## Common commands
 
 ```bash
-./gradlew :server:dev            # prepares the database, then runs on localhost:8080
+./gradlew :server:test :integration-tests:test   # tests
+./gradlew :server:generateSdk                    # after changing an endpoint: updates the app's client code
+./gradlew :apps:jsBundleProduction               # web app, into apps/build/dist/js/production
+./gradlew :apps-android:installDebug             # Android app
+./gradlew :apps:podInstall                       # iOS (macOS only); then open the workspace in apps-ios/
+./gradlew :server:lambda                         # AWS Lambda package, into server/build/dist/lambda
+./gradlew :apps:deployWebdefault                 # deploys the web app; configure apps/terraform/default/main.tf first
 ```
-
-### 4. Start the web frontend
-
-```bash
-./gradlew :apps:jsBrowserDevelopmentRun   # runs on localhost:8080 (dev server)
-```
-
-### 5. Regenerate the client SDK after server changes
-
-```bash
-./gradlew :server:generateSdk
-```
-
-## Common Commands
-
-```bash
-# Run server tests
-./gradlew :server:test
-
-# Build everything
-./gradlew build
-
-# Build Android APK
-./gradlew :apps-android:installDebug
-
-# Build iOS framework (macOS only)
-./gradlew :apps:podInstall
-
-# Deploy web frontend to AWS
-./gradlew :apps:deployWebdefault
-```
-
-## First-Time Setup
-
-See [SETUP.md](SETUP.md) for the full onboarding checklist, including Firebase configuration and CORS settings.
