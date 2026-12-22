@@ -35,6 +35,7 @@ fun personalize(
     val userEndpoints = File("server/src/main/kotlin/com/lightningkite/lskiteuistarter/api/data/UserEndpoints.kt")
     val rootUserLine = """        root("brady@lightningkite.com".toEmailAddress())"""
     val testerEmail = "appstoretester@lightningkite.com"
+    check(userEndpoints.exists()) { "This project has already been renamed, by this script or init.sh. Make further changes by hand." }
     val userEndpointsText = userEndpoints.readText()
     check(rootUserLine in userEndpointsText && testerEmail in userEndpointsText) { "$userEndpoints no longer has the lines this script replaces; update the script." }
     userEndpoints.writeText(

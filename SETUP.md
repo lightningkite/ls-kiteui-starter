@@ -4,6 +4,7 @@
   ```
   kotlinc -script personalize.main.kts
   ```
+  If you created the project with `init.sh`, the package is already renamed and this script won't run. Instead, set the root users in `UserEndpoints.kt`, and search for `LS KiteUI Starter`, `LSKiteUIStarter` and `ls-kiteui-starter` to replace the remaining names. The last one includes the Terraform state keys, which must be unique to your app.
 - [ ] **Run it.** Follow "Running it" in [README.md](README.md), then run the tests.
 - [ ] **Firebase** (push notifications). Create your own Firebase project and replace the template's credentials in:
   - `apps/src/jsMain/resources/public/firebase-messaging-sw.js` (the `firebase.initializeApp({...})` block)
