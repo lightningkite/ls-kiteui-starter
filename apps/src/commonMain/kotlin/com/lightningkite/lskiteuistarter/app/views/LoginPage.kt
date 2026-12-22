@@ -58,8 +58,7 @@ class LoginPage : Page, FullscreenPage {
             }
 
             centered.sizedBox(SizeConstraints(maxWidth = 40.rem)).scrolling.col {
-                centered.h4("Lightning Server and KiteUI Template")
-                centered.text("This template is your bare bones starting point")
+                centered.h4("LS KiteUI Starter")
                 centered.text("Sign in to get started")
 
                 shownWhen { backendSelectorEnabled() }.field("Server") {
