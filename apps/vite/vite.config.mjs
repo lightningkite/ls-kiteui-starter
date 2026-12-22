@@ -7,10 +7,9 @@ const backendPort = parseInt(process.env.BACKEND_PORT || '8081')
 export default defineConfig({
     root: "kotlin",
     server: {
-        host: true,
+        host: '127.0.0.1', // Only this machine: the proxy below leads to the development server
         port: frontendPort,
         strictPort: true,
-        allowedHosts: ["*"],
         proxy: {
             '/api': {
                 target: `http://localhost:${backendPort}`,
