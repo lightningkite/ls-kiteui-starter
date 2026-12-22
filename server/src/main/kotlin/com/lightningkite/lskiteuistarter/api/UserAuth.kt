@@ -43,10 +43,11 @@ object UserAuth : PrincipalType<User, User.ID>, ServerBuilder() {
 
     context(server: ServerRuntime)
     override suspend fun fetchByProperty(property: String, value: String): User? = when (property) {
-        "email" -> User.info.table().run {
-            findOne(User.email eq value.toEmailAddress())
-            // This is optional. If you want signing in and signing up to be the same thing this is how you do it
-                ?: insertOne(User(email = value.toEmailAddress(), name = ""))
+        "email" -> value.toEmailAddress().let { email ->
+            User.info.table().findOne(User.email eq email)
+                // Signing in with a new email is signing up.  This also runs for sign-ins that then fail, so the new user
+                // is saved later, by SessionEndpoints.permitAuthentication.  To keep the two apart, return null instead.
+                ?: User(email = email, name = "")
         }
 
         else -> super.fetchByProperty(property, value)
@@ -225,6 +226,11 @@ object UserAuth : PrincipalType<User, User.ID>, ServerBuilder() {
                     )
 
                     p.key
+
+            // Runs after the proofs are checked, so it saves the user fetchByProperty made for a new email.
+            // It also runs whenever a session is used; those users were saved long ago.
+            val justMade = subject.createdAt > now() - 1.minutes
+            if (justMade && User.info.table().get(subject._id) == null) User.info.table().insertOne(subject)
                 }
             }
         )

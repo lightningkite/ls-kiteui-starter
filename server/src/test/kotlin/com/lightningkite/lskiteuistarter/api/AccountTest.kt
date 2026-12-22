@@ -1,10 +1,12 @@
 package com.lightningkite.lskiteuistarter.api
 
+import com.lightningkite.lightningserver.BadRequestException
 import com.lightningkite.lightningserver.NotFoundException
 import com.lightningkite.lightningserver.auth.testAuth
 import com.lightningkite.lightningserver.runtime.test.TestRunner
 import com.lightningkite.lightningserver.runtime.test.execute
 import com.lightningkite.lightningserver.runtime.test.testBlocking
+import com.lightningkite.lightningserver.sessions.proofs.IdentificationAndPassword
 import com.lightningkite.lightningserver.settings.set
 import com.lightningkite.lightningserver.typed.test
 import com.lightningkite.lskiteuistarter.*
@@ -78,5 +80,13 @@ class AccountTest {
         assertFails { rest.insert.test(auth, User(email = "new@test.com".toEmailAddress(), name = "new", role = UserRole.Root)) }
         assertFails { rest.deleteItem.test(root._id, auth, Unit) }
         assertEquals(setOf(admin, root), allUsers().toSet())
+    }
+
+    @Test
+    fun failedSignInCreatesNoUser() = serverTest {
+        assertFailsWith<BadRequestException> {
+            UserAuth.password.prove.test(null, IdentificationAndPassword("User", "email", "stranger@test.com", "wrong"))
+        }
+        assertEquals(emptyList(), allUsers())
     }
 }
