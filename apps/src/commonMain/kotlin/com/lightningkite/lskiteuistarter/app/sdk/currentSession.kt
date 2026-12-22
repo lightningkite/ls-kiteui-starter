@@ -81,7 +81,7 @@ val currentSessionNotNull = remember {
 }
 
 suspend fun deregisterToken() {
-    val api: Api = selectedApi().api
+    val api = apiOverride() ?: selectedApi().api
     suppressConnectivityIssues {
         fcmToken()?.takeIf { it.isNotEmpty() }?.let { api.fcmToken.clearToken(FcmToken.ID(it)) }
     }
