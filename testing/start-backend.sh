@@ -12,6 +12,7 @@ PORT=8081
 LOG_FILE="testing/.backend.log"
 SEED_LOG_FILE="testing/.seed.log"
 TOKEN_FILE="testing/.admin-token"
+API_TOKEN_FILE="testing/.admin-api-token"
 PID_FILE="testing/.backend.pid"
 # Use absolute path since gradle's workingDir may differ
 SETTINGS_FILE="$(pwd)/testing/settings.testing.json"
@@ -30,10 +31,9 @@ if nc -z localhost $PORT > /dev/null 2>&1; then
     exit 1
 fi
 
-# Verify settings file exists
 if [[ ! -f "$SETTINGS_FILE" ]]; then
-    echo "ERROR: Settings file not found: $SETTINGS_FILE"
-    exit 1
+    cp settings.example.json "$SETTINGS_FILE"
+    echo "Created $SETTINGS_FILE from settings.example.json"
 fi
 
 echo "Using settings: $SETTINGS_FILE"
@@ -46,11 +46,12 @@ if ! ./gradlew $GRADLE_ARGS :server:run --args="--settings $SETTINGS_FILE seed" 
     exit 1
 fi
 sed -n "s/^Admin token: '\(.*\)'$/\1/p" "$SEED_LOG_FILE" > "$TOKEN_FILE"
-if [[ ! -s "$TOKEN_FILE" ]]; then
-    echo "ERROR: Seeding printed no admin token. Check $SEED_LOG_FILE"
+sed -n "s/^Admin API token: '\(.*\)'$/\1/p" "$SEED_LOG_FILE" > "$API_TOKEN_FILE"
+if [[ ! -s "$TOKEN_FILE" || ! -s "$API_TOKEN_FILE" ]]; then
+    echo "ERROR: Seeding printed no admin tokens. Check $SEED_LOG_FILE"
     exit 1
 fi
-echo "Admin refresh token saved to $TOKEN_FILE"
+echo "Admin refresh tokens saved to $TOKEN_FILE (for one browser login) and $API_TOKEN_FILE (for api.sh)"
 
 echo "Starting backend server on port $PORT..."
 ./gradlew $GRADLE_ARGS :server:run --args="--settings $SETTINGS_FILE dev" > "$LOG_FILE" 2>&1 &

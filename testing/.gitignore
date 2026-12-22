@@ -1,5 +1,6 @@
 # Generated files from testing scripts
 .admin-token
+.admin-api-token
 .backend.log
 .seed.log
 .frontend.log
