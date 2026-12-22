@@ -3,11 +3,9 @@ package com.lightningkite.lskiteuistarter.api
 import com.lightningkite.lightningserver.NotFoundException
 import com.lightningkite.lightningserver.auth.*
 import com.lightningkite.lightningserver.definition.builder.ServerBuilder
-import com.lightningkite.lightningserver.http.post
 import com.lightningkite.lightningserver.runtime.ServerRuntime
 import com.lightningkite.lightningserver.sessions.AuthEndpoints
 import com.lightningkite.lightningserver.sessions.proofs.*
-import com.lightningkite.lightningserver.sessions.proofs.extensions.constrainAttemptRate
 import com.lightningkite.lightningserver.typed.*
 import com.lightningkite.lightningserver.typed.sdk.module
 import com.lightningkite.lskiteuistarter.*
@@ -54,7 +52,7 @@ object UserAuth : PrincipalType<User, User.ID>, ServerBuilder() {
     }
 
     override fun normalizePropertyValue(property: String, value: String): String = when (property) {
-        "email" -> email.proof.normalize(value)
+        "email" -> email.normalize(value)
 
         else -> super.normalizePropertyValue(property, value)
     }
@@ -115,7 +113,44 @@ object UserAuth : PrincipalType<User, User.ID>, ServerBuilder() {
 
     val pins = PinHandler(Server.cache, "pins")
 
-    val email = proofs.path("email") module EmailEndpoints(pins)
+    val email = proofs.path("email") module EmailProofEndpoints(
+        pin = pins,
+        email = Server.email,
+        emailTemplate = { to, pin ->
+            val name = User.info.table().findOne(User.email eq to)?.name
+            Email(
+                subject = "Log In Code",
+                to = listOf(EmailAddressWithName(to)),
+                html = {
+                    emailBase {
+                        header("Log In Code")
+                        paragraph(
+                            buildString {
+                                if (name != null) appendLine("Hi $name,")
+                                append("Your log in code is:")
+                            }
+                        )
+                        code(pin)
+                        paragraph("If you did not request this code, you can safely ignore this email.")
+                    }
+                }
+            )
+        },
+        proofExpiration = 10.minutes,
+        screenEmail = { email ->
+
+            // Here you can prevent emails from being sent out to emails that are not associated with a user in the system
+            // If you want to separate out signing in and signing up this is how you would do it.
+            // If you want to do any other kind of screening, such as the domain you can do it here.
+            // ScreeningResult.Reject is what you use when you want to return an explicit denial message and 400.
+            /*if(User.info.table().findOne(User.email eq email) == null)
+                PinBasedProofEndpoints.ScreeningResult.Suppress
+            else
+                PinBasedProofEndpoints.ScreeningResult.Allow*/
+
+            PinBasedProofEndpoints.ScreeningResult.Allow
+        }
+    )
     val totp = proofs.path("totp") module TimeBasedOTPProofEndpoints(
         Server.database,
         Server.cache,
@@ -160,82 +195,6 @@ object UserAuth : PrincipalType<User, User.ID>, ServerBuilder() {
         }
     )
 
-    class EmailEndpoints(val pins: PinHandler) : ServerBuilder() {
-        val proof = path include EmailProofEndpoints(
-            pin = pins,
-            email = Server.email,
-            emailTemplate = { to, pin ->
-                val name = User.info.table().findOne(User.email eq to)?.name
-                Email(
-                    subject = "Log In Code",
-                    to = listOf(EmailAddressWithName(to)),
-                    html = {
-                        emailBase {
-                            header("Log In Code")
-                            paragraph(
-                                buildString {
-                                    if (name != null) appendLine("Hi $name,")
-                                    append("Your log in code is:")
-                                }
-                            )
-                            code(pin)
-                            paragraph("If you did not request this code, you can safely ignore this email.")
-                        }
-                    }
-                )
-            },
-            proofExpiration = 10.minutes,
-            screenEmail = { email ->
-
-                // Here you can prevent emails from being sent out to emails that are not associated with a user in the system
-                // If you want to separate out signing in and signing up this is how you would do it.
-                // If you want to do any other kind of screening, such as the domain you can do it here.
-                // ScreeningResult.Reject is what you use when you want to return an explicit denial message and 400.
-                /*if(User.info.table().findOne(User.email eq email) == null)
-                    PinBasedProofEndpoints.ScreeningResult.Suppress
-                else
-                    PinBasedProofEndpoints.ScreeningResult.Allow*/
-
-                PinBasedProofEndpoints.ScreeningResult.Allow
-            }
-        )
-
-        val verifyNewEmail = path.path("verify-new-email").post bind ApiHttpHandler(
-            summary = "Verify New Email",
-            description = "Sends a verification passcode to a new email.",
-            auth = UserAuth.require(),
-            implementation = { newEmail: EmailAddress ->
-                val self = auth.fetch()
-
-                pins.cache().constrainAttemptRate("email-pin-count-${newEmail}") {
-                    val p = pins.establish(newEmail.raw)
-
-                    Server.email().send(
-                        Email(
-                            subject = "New Email Verification",
-                            to = listOf(EmailAddressWithName(newEmail, self.name)),
-                            html = {
-                                emailBase {
-                                    header("New Email Verification")
-                                    paragraph("Here is your verification passcode,")
-                                    code(p.pin)
-                                    paragraph("If you did not request this code, you can safely ignore this email.")
-                                }
-                            }
-                        )
-                    )
-
-                    p.key
-
-            // Runs after the proofs are checked, so it saves the user fetchByProperty made for a new email.
-            // It also runs whenever a session is used; those users were saved long ago.
-            val justMade = subject.createdAt > now() - 1.minutes
-            if (justMade && User.info.table().get(subject._id) == null) User.info.table().insertOne(subject)
-                }
-            }
-        )
-    }
-
     // ----- Session Configuration and Endpoints -----
 
     val session = path.path("session") include SessionEndpoints()
@@ -267,6 +226,11 @@ object UserAuth : PrincipalType<User, User.ID>, ServerBuilder() {
         context(server: ServerRuntime)
         override suspend fun permitAuthentication(subject: User): Boolean {
             // This is where you can prevent a user from logging in because they are disabled or any other reason you want
+
+            // Runs after the proofs are checked, so it saves the user fetchByProperty made for a new email.
+            // It also runs whenever a session is used; those users were saved long ago.
+            val justMade = subject.createdAt > now() - 1.minutes
+            if (justMade && User.info.table().get(subject._id) == null) User.info.table().insertOne(subject)
             return super.permitAuthentication(subject)
         }
 

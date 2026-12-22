@@ -14,17 +14,7 @@ interface Api {
 
 	interface UserAuthApi : com.lightningkite.lightningserver.sessions.proofs.AuthClientEndpoints<com.lightningkite.lskiteuistarter.User, com.lightningkite.lskiteuistarter.User.ID>, com.lightningkite.lightningserver.typed.ClientModelRestEndpoints<com.lightningkite.lightningserver.sessions.Session<com.lightningkite.lskiteuistarter.User, com.lightningkite.lskiteuistarter.User.ID>, kotlin.uuid.Uuid> {
 
-		interface EmailApi : com.lightningkite.lightningserver.sessions.proofs.ProofClientEndpoints.Email {
-			/**
-			 * Verify New Email
-			 * 
-			 * Sends a verification passcode to a new email.
-			 * 
-			 * **Auth Requirements:** User with root access
-			 * */
-			suspend fun verifyNewEmail(input: com.lightningkite.services.data.EmailAddress): kotlin.String
-		}
-		val email: EmailApi
+		val email: com.lightningkite.lightningserver.sessions.proofs.ProofClientEndpoints.Email
 
 		interface TimeBasedOTPProof : com.lightningkite.lightningserver.sessions.proofs.ProofClientEndpoints.TimeBasedOTP, com.lightningkite.lightningserver.typed.ClientModelRestEndpoints<com.lightningkite.lightningserver.sessions.TotpSecret, kotlin.uuid.Uuid> {
 		}
