@@ -18,9 +18,8 @@ addEventListener("notificationclick", (event) => {
 
         // Let's see if we already have a chat window open:
         for (const client of allClients) {
-            const url = new URL(client.url);
             console.log("Checking client ", client.url)
-            if(client.url !== url) continue
+            if(client.url !== new URL(url, self.location.origin).href) continue
 
             client.focus();
             chatClient = client;
