@@ -4,7 +4,6 @@ import com.lightningkite.lightningserver.auth.id
 import com.lightningkite.lightningserver.auth.require
 import com.lightningkite.lightningserver.definition.PreDeployTask
 import com.lightningkite.lightningserver.definition.builder.ServerBuilder
-import com.lightningkite.lightningserver.encryption.secureHash
 import com.lightningkite.lightningserver.runtime.now
 import com.lightningkite.lightningserver.sessions.PasswordSecret
 import com.lightningkite.lightningserver.sessions.subjectId
@@ -25,6 +24,7 @@ import com.lightningkite.services.data.EmailAddress
 import com.lightningkite.services.data.toEmailAddress
 import com.lightningkite.services.database.Condition
 import com.lightningkite.services.database.ModelPermissions
+import com.lightningkite.services.database.Modification
 import com.lightningkite.services.database.Table
 import com.lightningkite.services.database.eq
 import com.lightningkite.services.database.findOne
@@ -80,14 +80,13 @@ object UserEndpoints : ServerBuilder() {
 
     // Runs at every deployment, so setting, changing or removing the password takes effect.
     val initAppStoreTester = path.path("initAppStoreTester") bind PreDeployTask {
-        val tester = info.table().init(
-            User(
-                _id = User.ID.AppStoreTester,
-                email = "appstoretester@lightningkite.com".toEmailAddress(),
-                name = "AppStoreTester",
-                role = UserRole.User
-            )
+        val tester = User(
+            _id = User.ID.AppStoreTester,
+            email = "appstoretester@lightningkite.com".toEmailAddress(),
+            name = "AppStoreTester",
+            role = UserRole.User
         )
+        info.table().upsertOne(User._id eq tester._id, Modification { it.email assign tester.email }, tester)
         val passwords = UserAuth.password.modelInfo.table()
         passwords.deleteManyIgnoringOld(PasswordSecret.subjectId eq tester._id.toString())
         Server.appStoreTesterPassword()?.let { password ->
@@ -95,7 +94,7 @@ object UserEndpoints : ServerBuilder() {
                 PasswordSecret(
                     subjectId = tester._id.toString(),
                     subjectType = "User",
-                    hash = password.secureHash(),
+                    hash = password, // Hashed by the table
                     hint = "Given to you with the review instructions",
                     establishedAt = now()
                 )
@@ -116,7 +115,7 @@ object UserEndpoints : ServerBuilder() {
             )
         )
 
-        // Replace this: example.com gets no mail, so on a real server nobody can sign in as this user.
+        // Replace this before the first deployment, since this task runs only once: example.com gets no mail, so on a real server nobody can sign in as this user.
         root("root@example.com".toEmailAddress())
     }
 }

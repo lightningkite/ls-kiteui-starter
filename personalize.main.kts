@@ -33,7 +33,7 @@ fun personalize(
         .filter { it.name != "personalize.main.kts" && it.name != "init.sh" }
 
     val userEndpoints = File("server/src/main/kotlin/com/lightningkite/lskiteuistarter/api/data/UserEndpoints.kt")
-    val rootUserLine = """        // Replace this: example.com gets no mail, so on a real server nobody can sign in as this user.
+    val rootUserLine = """        // Replace this before the first deployment, since this task runs only once: example.com gets no mail, so on a real server nobody can sign in as this user.
         root("root@example.com".toEmailAddress())"""
     val testerEmail = "appstoretester@lightningkite.com"
     check(userEndpoints.exists()) { "This project has already been renamed, by this script or init.sh. Make further changes by hand." }

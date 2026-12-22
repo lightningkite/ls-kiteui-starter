@@ -9,12 +9,16 @@ import com.lightningkite.lightningserver.runtime.test.execute
 import com.lightningkite.lightningserver.runtime.test.executePreDeployTasks
 import com.lightningkite.lightningserver.runtime.test.testBlocking
 import com.lightningkite.lightningserver.sessions.hash
+import com.lightningkite.lightningserver.sessions.PasswordSecret
+import com.lightningkite.lightningserver.sessions.proofs.FinishProof
 import com.lightningkite.lightningserver.sessions.proofs.IdentificationAndPassword
+import com.lightningkite.lightningserver.runtime.now
 import com.lightningkite.lightningserver.settings.set
 import com.lightningkite.lightningserver.typed.test
 import com.lightningkite.lskiteuistarter.*
 import com.lightningkite.lskiteuistarter.api.data.FcmTokenEndpoints
 import com.lightningkite.lskiteuistarter.api.data.UserEndpoints
+import com.lightningkite.lskiteuistarter.api.data.UserEndpoints.AppStoreTester
 import com.lightningkite.services.data.toEmailAddress
 import com.lightningkite.services.database.*
 import kotlinx.coroutines.flow.toList
@@ -95,7 +99,27 @@ class AccountTest {
     }
 
     @Test
+    fun signingInWithANewEmailCreatesOneUser() = serverTest {
+        val pin = execute { UserAuth.pins.establish("new@test.com") }
+        val proof = UserAuth.email.prove.test(null, FinishProof(pin.key, pin.pin))
+        UserAuth.session.proofsCheck.test(null, listOf(proof))
+        val signedIn = UserAuth.session.login.test(null, listOf(proof))
+        assertEquals(signedIn.id, allUsers().single()._id)
+        assertEquals("new@test.com".toEmailAddress(), allUsers().single().email)
+    }
+
+    @Test
+    fun appStoreTesterFollowsTheEmailInTheCode() = serverTest {
+        executePreDeployTasks()
+        val tester = allUsers().single { it._id == User.ID.AppStoreTester }
+        execute { UserEndpoints.info.table().updateOneById(tester._id, Modification { it.email assign "earlier@test.com".toEmailAddress() }) }
+        executePreDeployTasks()
+        assertEquals(tester, allUsers().single { it._id == User.ID.AppStoreTester })
+    }
+
+    @Test
     fun appStoreTesterHasNoPasswordByDefault() = serverTest {
+        execute { UserAuth.password.modelInfo.table().insertOne(PasswordSecret(subjectType = "User", subjectId = User.ID.AppStoreTester.toString(), hash = "an earlier password", establishedAt = now())) }
         executePreDeployTasks()
         assertEquals(emptyList(), execute { UserAuth.password.modelInfo.table().find(Condition.Always).toList() })
     }
@@ -115,5 +139,9 @@ class AccountTest {
         executePreDeployTasks()
         val password = execute { UserAuth.password.modelInfo.table().find(Condition.Always).toList() }.single()
         assertTrue("current password".checkAgainstHash(password.hash))
+
+        val tester = allUsers().single { it._id == User.ID.AppStoreTester }
+        val proof = UserAuth.password.prove.test(null, IdentificationAndPassword("User", "email", tester.email.raw, "current password"))
+        assertEquals(tester._id, UserAuth.session.login.test(null, listOf(proof)).id)
     }
 }

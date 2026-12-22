@@ -158,6 +158,7 @@ class SmokeTest {
         },
     ) {
         assertEquals(listOf("1.0"), apiOverride.value!!.appRelease.query(Query()).map { it.version })
+        assertFailsWith<LsErrorException> { apiOverride.value!!.appRelease.insert(AppRelease(version = "2.0", platform = AppPlatform.iOS, requiredUpdate = true)) }
     }
 
     @Test

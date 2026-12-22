@@ -91,7 +91,7 @@ find . -type f \( -name '*.kt' -o -name '*.kts' -o -name '*.gradle' -o -name '*.
   -o -name '*.swift' -o -name '*.xml' -o -name '*.json' -o -name '*.properties' \
   -o -name '*.plist' -o -name '*.pbxproj' -o -name '*.xcscheme' -o -name '*.yml' \
   -o -name '*.yaml' -o -name '*.toml' -o -name '*.md' -o -name '*.html' \
-  -o -name Fastfile -o -name '*.tf' -o -name '*.conf' -o -name '*.env*' \) \
+  -o -name Fastfile -o -name '*.example' -o -name '*.tf' -o -name '*.conf' -o -name '*.env*' \) \
   -exec perl -pi -e "s/$OLD_PKG_RE/$PACKAGE/g; s#$OLD_PATH#$NEW_PATH#g; s/$TEMPLATE_KEBAB_NAME/$KEBAB/g; s/$TEMPLATE_TITLE/$NAME/g; s/\Q$TEMPLATE_NAME\E/$NAME/g" {} +
 
 # 2. Move source directories com/lightningkite/lskiteuistarter -> new package path.
@@ -126,5 +126,5 @@ echo "Done. Created ./$NAME with package $PACKAGE."
 echo
 echo "Next:"
 echo "  cd $NAME"
-echo "  Set the root user in UserEndpoints.kt, then follow SETUP.md"
+echo "  Set the root user and app store tester emails in UserEndpoints.kt, then follow SETUP.md"
 echo "  ./gradlew build"
