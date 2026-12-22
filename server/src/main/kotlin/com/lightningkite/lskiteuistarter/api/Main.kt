@@ -52,7 +52,7 @@ fun dev() = withEngine {
     start(Netty)
 }
 
-fun sdk() = withEngine {
+fun sdk() {
     val folder = KFile("apps/src/commonMain/kotlin/com/lightningkite/lskiteuistarter/app/sdk")
     logger.info { "Generating FetcherSdk" }
     FetcherSdk("com.lightningkite.lskiteuistarter.app.sdk").writeUsingDefaultSettings(Server, folder)

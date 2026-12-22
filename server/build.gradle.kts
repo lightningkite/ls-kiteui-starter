@@ -59,6 +59,7 @@ kotlin {
 
 tasks.named<JavaExec>("run") {
     standardInput = System.`in`
+    workingDir(project.rootDir)
 }
 
 tasks.getByName<Zip>("distZip"){
