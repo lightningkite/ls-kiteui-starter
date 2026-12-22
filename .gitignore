@@ -16,6 +16,7 @@ Pods
 *.xcworkspace
 xcuserdata
 local.properties
+secrets.properties
 version.js
 kotlin-js-store
 plan.tfplan
