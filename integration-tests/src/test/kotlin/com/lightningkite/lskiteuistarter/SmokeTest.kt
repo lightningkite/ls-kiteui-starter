@@ -10,10 +10,11 @@ import com.lightningkite.kiteui.navigation.Page
 import com.lightningkite.kiteui.navigation.pageNavigator
 import com.lightningkite.kiteui.views.ElementWriter
 import com.lightningkite.kiteui.views.direct.*
+import com.lightningkite.lightningserver.LSError
+import com.lightningkite.lightningserver.LsErrorException
 import com.lightningkite.lightningserver.auth.accessTokenFromCookie
 import com.lightningkite.lskiteuistarter.app.sdk.currentSession
 import com.lightningkite.lskiteuistarter.app.sdk.installLoggedOutErrors
-import com.lightningkite.lskiteuistarter.app.views.LandingPage
 import com.lightningkite.reactive.context.invoke
 import com.lightningkite.reactive.context.reactive
 import com.lightningkite.lskiteuistarter.app.sdk.sessionCookieChanged
@@ -21,6 +22,7 @@ import com.lightningkite.reactive.context.await
 import com.lightningkite.lskiteuistarter.app.views.HomePage
 import com.lightningkite.lskiteuistarter.app.views.LoginPage
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class SmokeTest {
@@ -91,6 +93,22 @@ class SmokeTest {
         waitForText("Sign in to get started")
     }
 
+    /** A 401 from something other than the main session, such as the Security page's short-lived login, isn't a logout. */
+    @Test
+    fun other401KeepsTheSession() = integrationTest(
+        initialPage = SessionEndedPage(),
+        setup = {
+            val user = createUser()
+            loginAs(user)
+        },
+    ) {
+        waitForText("Do something")
+        click(findClickable("Fail with 401").single().path)
+        waitForText("Please sign in again to continue.")
+        assertNotNull(currentSession.await())
+        waitForText("Do something")
+    }
+
     private class SessionEndedPage : Page {
         override fun ElementWriter.CanAddTheme.render() {
             context.exceptionHandlers.installSmartHandlers()
@@ -101,6 +119,10 @@ class SmokeTest {
             button {
                 text("Do something")
                 onClick { currentSession.await()!!.api.userAuth.accessTokenFromCookie().invoke() }
+            }
+            button {
+                text("Fail with 401")
+                onClick { throw LsErrorException(LSError(http = 401, message = "Expired")) }
             }
         }
     }

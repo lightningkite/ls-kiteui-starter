@@ -91,7 +91,9 @@ fun ExceptionHandlersTree.installLoggedOutErrors() {
     this += ExceptionToMessage<LsErrorException>(3.0f) {
         if (it.error.http != 401) return@ExceptionToMessage null
 
+        // Not always a logout: the Security page's short-lived extra login also ends this way.
+        // Asking the server again leads to the login page only if the main session is gone.
         sessionCookieChanged.value++
-        ExceptionMessage("Logged Out", "You have been logged out. Please sign in again.")
+        ExceptionMessage("Sign-In Expired", "Please sign in again to continue.")
     }
 }
