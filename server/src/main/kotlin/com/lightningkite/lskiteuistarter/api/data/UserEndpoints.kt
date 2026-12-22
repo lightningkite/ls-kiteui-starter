@@ -2,6 +2,7 @@ package com.lightningkite.lskiteuistarter.api.data
 
 import com.lightningkite.lightningserver.auth.id
 import com.lightningkite.lightningserver.auth.require
+import com.lightningkite.lightningserver.definition.PreDeployTask
 import com.lightningkite.lightningserver.definition.builder.ServerBuilder
 import com.lightningkite.lightningserver.encryption.secureHash
 import com.lightningkite.lightningserver.runtime.now
@@ -77,8 +78,9 @@ object UserEndpoints : ServerBuilder() {
     private val appStoreTesterId = User.ID(Uuid.parse("f00ffbaa-abf9-497d-a75a-442f1c77c1e9"))
     val User.ID.Companion.AppStoreTester get() = appStoreTesterId
 
-    val initAppStoreTester = path.path("initAppStoreTester") bind predeployOnce(Server.database) {
-        val user = info.table().init(
+    // Runs at every deployment, so setting, changing or removing the password takes effect.
+    val initAppStoreTester = path.path("initAppStoreTester") bind PreDeployTask {
+        val tester = info.table().init(
             User(
                 _id = User.ID.AppStoreTester,
                 email = "appstoretester@lightningkite.com".toEmailAddress(),
@@ -86,13 +88,15 @@ object UserEndpoints : ServerBuilder() {
                 role = UserRole.User
             )
         )
-        UserAuth.password.modelInfo.table().run {
-            findOne(PasswordSecret.subjectId eq user._id.toString()) ?: insertOne(
+        val passwords = UserAuth.password.modelInfo.table()
+        passwords.deleteManyIgnoringOld(PasswordSecret.subjectId eq tester._id.toString())
+        Server.appStoreTesterPassword()?.let { password ->
+            passwords.insertOne(
                 PasswordSecret(
-                    subjectId = user._id.toString(),
+                    subjectId = tester._id.toString(),
                     subjectType = "User",
-                    hash = "r[cFRPyBkRqY".secureHash(),
-                    hint = "Would have been given to you via separate instructions",
+                    hash = password.secureHash(),
+                    hint = "Given to you with the review instructions",
                     establishedAt = now()
                 )
             )

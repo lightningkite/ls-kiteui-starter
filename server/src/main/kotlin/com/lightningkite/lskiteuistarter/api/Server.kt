@@ -49,6 +49,12 @@ object Server : ServerBuilder() {
     val notifications = setting("notifications", default = NotificationService.Settings("console"))
     val rateLimiter = setting<RateLimitSettings?>("rateLimiting", null, optional = true)
     val webUrl = setting("webUrl", "http://localhost:8941")
+    val appStoreTesterPassword = setting<String?>(
+        "appStoreTesterPassword",
+        null,
+        instructions = "Lets app store reviewers sign in to the AppStoreTester account with a password alone.  Leave it out when no review is running.",
+        optional = true,
+    )
     val refreshTokenCookieSecure = setting(
         "refreshTokenCookieSecure",
         true,

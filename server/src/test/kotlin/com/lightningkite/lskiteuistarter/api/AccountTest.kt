@@ -3,9 +3,12 @@ package com.lightningkite.lskiteuistarter.api
 import com.lightningkite.lightningserver.BadRequestException
 import com.lightningkite.lightningserver.NotFoundException
 import com.lightningkite.lightningserver.auth.testAuth
+import com.lightningkite.lightningserver.encryption.checkAgainstHash
 import com.lightningkite.lightningserver.runtime.test.TestRunner
 import com.lightningkite.lightningserver.runtime.test.execute
+import com.lightningkite.lightningserver.runtime.test.executePreDeployTasks
 import com.lightningkite.lightningserver.runtime.test.testBlocking
+import com.lightningkite.lightningserver.sessions.hash
 import com.lightningkite.lightningserver.sessions.proofs.IdentificationAndPassword
 import com.lightningkite.lightningserver.settings.set
 import com.lightningkite.lightningserver.typed.test
@@ -19,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class AccountTest {
 
@@ -88,5 +92,28 @@ class AccountTest {
             UserAuth.password.prove.test(null, IdentificationAndPassword("User", "email", "stranger@test.com", "wrong"))
         }
         assertEquals(emptyList(), allUsers())
+    }
+
+    @Test
+    fun appStoreTesterHasNoPasswordByDefault() = serverTest {
+        executePreDeployTasks()
+        assertEquals(emptyList(), execute { UserAuth.password.modelInfo.table().find(Condition.Always).toList() })
+    }
+
+    @Test
+    fun appStoreTesterPasswordFollowsTheSetting() = Server.testBlocking(settings = {
+        database set Database.Settings("ram")
+        appStoreTesterPassword set "current password"
+    }) {
+        executePreDeployTasks()
+        execute {
+            UserAuth.password.modelInfo.table().updateManyIgnoringResult(
+                Condition.Always,
+                Modification { it.hash assign "a hash from an earlier deployment" },
+            )
+        }
+        executePreDeployTasks()
+        val password = execute { UserAuth.password.modelInfo.table().find(Condition.Always).toList() }.single()
+        assertTrue("current password".checkAgainstHash(password.hash))
     }
 }
