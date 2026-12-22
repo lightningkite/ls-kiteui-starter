@@ -1,0 +1,45 @@
+{
+  "cache": "ram",
+  "cors": {
+    "limitToDomains": ["http://localhost:8941"],
+    "limitToHeaders": ["*"],
+    "limitToMethods": ["*"],
+    "exposedHeaders": [],
+    "allowCredentials": true,
+    "cacheLength": null,
+    "forbidOnMatchFail": true
+  },
+  "database": "json-files://local/database",
+  "email": "console",
+  "engine-cache": "ram",
+  "engine-pubSub": "local",
+  "files": "file://local/files?serveUrl=files",
+  "general": {
+    "projectName": "LS KiteUI Starter",
+    "publicUrl": "http://localhost:8941/api",
+    "wsUrl": "ws://localhost:8941/api",
+    "debug": true,
+    "emergencyContact": null
+  },
+  "ktorRunConfig": {
+    "host": "0.0.0.0",
+    "port": 8081,
+    "realIpHeader": null
+  },
+  "logging": {
+    "default": {
+      "filePattern": null,
+      "toConsole": true,
+      "level": "INFO",
+      "additive": false
+    },
+    "logger": null
+  },
+  "notifications": "console",
+  "refreshTokenCookieSecure": false,
+  "secretBasis": "bG9jYWwtdGVzdGluZy1vbmx5LU5PVC1BLVNFQ1JFVC1sb2NhbC10ZXN0aW5nLW9ubHktTk9ULUEtU0VDUkVULWxvY2FsLXRlc3Rpbmctb25seS1OT1QtQS1TRUNSRVQtbG9jYWwtdGVzdGluZy1vbmx5LU5PVC1BLVNFQ1JFVC0=",
+  "telemetry": {
+    "url": "noop"
+  },
+  "webUrl": "http://localhost:8941"
+}

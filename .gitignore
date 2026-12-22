@@ -1,5 +1,6 @@
 settings.json
 settings.*.json
+!settings.example.json
 .idea
 .vscode/
 .DS_Store
@@ -25,5 +26,5 @@ testing/.frontend.log
 testing/.admin-token
 testing/.scripts-source
 testing/.scripts-version
-vite.config.mjs
 tmp
+.fork
