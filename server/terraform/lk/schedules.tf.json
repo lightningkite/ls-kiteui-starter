@@ -1,15 +1,15 @@
 {
     "resource": {
         "aws_cloudwatch_event_rule": {
-            "scheduled_task_uploadearlycleanupUploads": {
-                "name": "ls-kiteui-starter_uploadearlycleanupUploads",
+            "scheduled_task_uploadscleanupUploads": {
+                "name": "ls-kiteui-starter_uploadscleanupUploads",
                 "schedule_expression": "rate(1440 minutes)"
             }
         },
         "aws_cloudwatch_event_target": {
-            "scheduled_task_uploadearlycleanupUploads": {
-                "input": "{\"scheduled\": \"/upload-early/cleanupUploads\"}",
-                "rule": "${aws_cloudwatch_event_rule.scheduled_task_uploadearlycleanupUploads.name}",
+            "scheduled_task_uploadscleanupUploads": {
+                "input": "{\"scheduled\": \"/uploads/cleanupUploads\"}",
+                "rule": "${aws_cloudwatch_event_rule.scheduled_task_uploadscleanupUploads.name}",
                 "target_id": "lambda",
                 "arn": "${aws_lambda_alias.main.arn}"
             }

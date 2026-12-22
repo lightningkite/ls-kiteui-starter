@@ -42,7 +42,7 @@ object LkEnv : TerraformAwsServerlessDomainBuilder<Server>(Server) {
     override val storageBucketPath: String
         get() = super.storageBucketPath
 
-    override val debug = true
+    override val debug = false
     override val emergencyContact = "joseph@lightningkite.com".toEmailAddress()
 
     override val region = Region.US_WEST_2!!
@@ -80,32 +80,25 @@ object LkEnv : TerraformAwsServerlessDomainBuilder<Server>(Server) {
                     GrafanaAlert.httpLatency(displayName, p99ThresholdMs = 5000) +
                     GrafanaAlert.httpLiveness(displayName),
         )
-        cors.direct(
-            CorsSettings(
-                limitToDomains = listOf("*"),
-                limitToHeaders = listOf("*"),
-                limitToMethods = listOf("*"),
-                exposedHeaders = listOf(),
-                allowCredentials = false,
-                cacheLength = 1.days,
-            )
-        )
+        val webAddress = "https://app.lskiteuistarter.cs.lightningkite.com"
+        webUrl.direct(webAddress)
+        // The server's own address is for its admin page.
+        cors.direct(CorsSettings.forProduction(webAddress, "https://$domain"))
         notifications.byVariable()
-        webUrl.direct("https://app.lskiteuistarter.cs.lightningkite.com")
 
         loggingSettings.direct(
             LoggingSettings(
                 default = LoggingSettings.ContextSettings(
                     filePattern = null,
                     toConsole = true,
-                    level = Level.DEBUG,
+                    level = Level.INFO,
                     additive = false
                 ),
                 logger = mapOf(
                     "org.mongodb" to LoggingSettings.ContextSettings(
                         filePattern = null,
                         toConsole = true,
-                        level = Level.DEBUG,
+                        level = Level.INFO,
                         additive = false
                     ),
                     "software.amazon.awssdk" to LoggingSettings.ContextSettings(
