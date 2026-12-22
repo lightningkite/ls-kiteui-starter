@@ -30,6 +30,8 @@ object FcmTokenEndpoints : ServerBuilder() {
                 create = admin or mine,
                 read = admin or mine,
                 update = admin or mine,
+                // registerEndpoint is how a device moves to another user.
+                updateRestrictions = updateRestrictions { it.user.cannotBeModified() },
                 delete = admin or mine,
             )
         })
