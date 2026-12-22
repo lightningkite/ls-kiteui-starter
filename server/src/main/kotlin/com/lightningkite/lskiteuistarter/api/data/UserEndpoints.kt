@@ -55,6 +55,8 @@ object UserEndpoints : ServerBuilder() {
                 update = admin or self,
                 updateRestrictions = updateRestrictions {
                     it.role.requires(admin) { it.inside(allowedRoles) }
+                    // Whoever receives this email can sign in as this user.
+                    it.email.requires(admin)
                 },
                 delete = admin or self,
             )

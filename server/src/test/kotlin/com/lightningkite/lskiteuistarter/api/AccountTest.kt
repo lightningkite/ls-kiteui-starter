@@ -15,6 +15,7 @@ import com.lightningkite.services.database.*
 import kotlinx.coroutines.flow.toList
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 
 class AccountTest {
@@ -46,5 +47,36 @@ class AccountTest {
         // Signing in as someone else on the same device does move it.
         FcmTokenEndpoints.registerEndpoint.test(UserAuth.testAuth(other), token._id)
         assertEquals(other._id, execute { FcmTokenEndpoints.info.table().get(token._id) }?.user)
+    }
+
+    @Test
+    fun usersKeepTheirEmail() = serverTest {
+        val user = user("user")
+        val newEmail = "new@test.com".toEmailAddress()
+        assertFailsWith<NotFoundException> {
+            UserEndpoints.rest.endpoints.modify.test(user._id, UserAuth.testAuth(user), Modification<User> { it.email assign newEmail })
+        }
+        assertFailsWith<NotFoundException> {
+            UserEndpoints.rest.endpoints.replace.test(user._id, UserAuth.testAuth(user), user.copy(email = newEmail))
+        }
+
+        val admin = user("admin", UserRole.Admin)
+        val updated = UserEndpoints.rest.endpoints.modify.test(user._id, UserAuth.testAuth(admin), Modification<User> { it.email assign newEmail })
+        assertEquals(newEmail, updated.email)
+    }
+
+    @Test
+    fun adminsManageUsersUpToTheirOwnRole() = serverTest {
+        val admin = user("admin", UserRole.Admin)
+        val root = user("root", UserRole.Root)
+        val auth = UserAuth.testAuth(admin)
+        val rest = UserEndpoints.rest.endpoints
+        assertFails { rest.modify.test(root._id, auth, Modification<User> { it.name assign "changed" }) }
+        assertFails { rest.modify.test(admin._id, auth, Modification<User> { it.role assign UserRole.Root }) }
+        assertFails { rest.replace.test(root._id, auth, root.copy(role = UserRole.User)) }
+        assertFails { rest.upsert.test(root._id, auth, root.copy(role = UserRole.User)) }
+        assertFails { rest.insert.test(auth, User(email = "new@test.com".toEmailAddress(), name = "new", role = UserRole.Root)) }
+        assertFails { rest.deleteItem.test(root._id, auth, Unit) }
+        assertEquals(setOf(admin, root), allUsers().toSet())
     }
 }
